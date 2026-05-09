@@ -1,0 +1,13 @@
+[Unit]
+Description=CommunityWatch provisioning AP + dnsmasq (hostapd)
+After=network-pre.target systemd-udev-settle.service
+Wants=systemd-modules-load.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/cw-ap-up.sh
+
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

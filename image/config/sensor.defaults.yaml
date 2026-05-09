@@ -1,0 +1,44 @@
+# Default sensor configuration baked into flash image.
+# Overridden first by /etc/communitywatch/sensor.yaml then by Android PUT /v1/config.
+
+apiBaseUrl: https://comunitywatch.com
+barkMode: blind
+optin:
+  category: unknown
+  coarseLocation:
+    country: ""
+    region: ""
+  allowedCategories: all
+intel:
+  rulesVersion: bundled
+  lastUpdateIso: ""
+
+sensor:
+  radios:
+    provisionApEnabled: true
+    provisionSsid: CommunityWatch-Sensor
+    provisionPsk: null
+    monitorInterface: auto
+  uplink:
+    ssid: ""
+    psk: ""
+    hidden: false
+  uploadScheduler:
+    enabled: true
+    strategy: crypto_random_between
+    minIntervalSec: 3600
+    maxIntervalSec: 86400
+    postRfQuietSec: [45, 180]
+    alignToUtcHour: false
+  homeDefense:
+    observePwnAdjacentTools: true
+    ingestionPollution:
+      enabled: false
+      maxDecoyBssids: 4
+      decoyVlanId: null
+      note: >
+        Authorized-only transmissions from gear you administer; never jam others.
+  taxonomySensitivity:
+    policySignals: medium
+    eduSignals: medium
+    malwareSignals: high

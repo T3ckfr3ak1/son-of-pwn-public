@@ -1,0 +1,18 @@
+[Unit]
+Description=CommunityWatch Sensor HTTP API
+After=network-online.target communitywatch-provision-ap.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+
+Environment=CW_HOST=0.0.0.0
+Environment=CW_PORT=8787
+
+ExecStart=/opt/communitywatch/sensor-venv/bin/uvicorn communitywatch_sensor.app:app --host ${CW_HOST} --port ${CW_PORT}
+
+WorkingDirectory=/var/lib/communitywatch
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
