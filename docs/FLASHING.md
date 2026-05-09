@@ -1,65 +1,52 @@
-# Flashing CommunityWatch sensor images (public operators)
+# Flashing CommunityWatch Sensor images
 
-Two paths:
-
----
-
-## A) Flash a **pre-built** image (recommended for most users)
-
-1. Download **`*.img.xz`** from **GitHub Releases** (or wherever your team publishes artefacts).
-2. Verify checksums supplied with the release.
-3. Flash with **Raspberry Pi Imager**, **balenaEtcher**, or:
-
-   ```bash
-   xzcat communitywatch-sensor-*.img.xz | sudo dd of=/dev/sdX bs=4M conv=fsync status=progress
-   ```
-
-4. **First-boot checklist:**
-   - **Ethernet** DHCP is the most reliable path if Wi‑Fi is misconfigured.
-   - **Provisioning access point**: SSID **`CommunityWatch-Sensor`**, gadget gets **`192.168.4.0/24`**, sensor API **`http://192.168.4.1:8787/v1/health`** when the stack is enabled.
-   - **Pair before enabling remote admin**: companion app **`POST /v1/bootstrap/pair`** supplies the Bearer token used on later calls.
-   - **Rotate defaults**: change the **`pi`** user credential via Raspberry Pi OS first‑boot tooling or SSH once reachable.
-
-**Disable provisioning AP temporarily (bench / EMI troubleshooting):**
-
-```bash
-sudo mkdir -p /etc/communitywatch/feature-flags
-sudo touch /etc/communitywatch/feature-flags/disable-provision-ap
-sudo systemctl restart communitywatch-provision-ap
-```
+This guide is for **operators** flashing a **published release**. It stays high level on purpose.
 
 ---
 
-## B) **Build** an image from this repository slice
+## 1. Download and verify
 
-Scripts under **`image/scripts/`** drive Raspberry Pi **`pi-gen`** (privileged Docker on Linux):
-
-```bash
-export PI_GEN_DIR="$(pwd)/work/pi-gen"
-COMMUNITYWATCH_SRC="$(pwd)" ./image/scripts/prepare-pi-gen-tree.sh
-sudo ./image/scripts/build-pi-gen-docker.sh
-```
-
-**Important:** the CUSTOM **`image/pigen-stage`** hooks copy and `pip install` the **`sensor/`** Python package from **`COMMUNITYWATCH_SRC`**. That package is omitted from this **`public`** branch intentionally; **full reproducible firmware builds currently require cloning the matching private revision** (same tree root so `sensor/` exists alongside `image/`) **or adapting the stage scripts** to unpack a packaged wheel tarball you supply.
-
-Upstream **`pi-gen`** expectations: Debian/Ubuntu builder, **Docker + binfmt+qemu** for cross-arch, **Linux native filesystem paths**—not NTFS, not flaky WSL binds.
-
-Artifacts land in **`${PI_GEN_DIR}/deploy/`** as **`*.img.xz`** (exact prefix follows `IMG_NAME` in `image/pigen-config/config`).
+1. Open **GitHub Releases** for this repository (or your vendor’s download page).
+2. Download the **`.img.xz`** (or equivalent) for the build you intend to run.
+3. **Verify** the checksum your release notes publish (SHA‑256 or as provided). Do not skip this on shared or untrusted links.
 
 ---
 
-## Applying **overlay-only** tweaks on Raspberry Pi OS Lite (advanced)
+## 2. Write the SD card
 
-Operators can selectively merge **`image/overlay`** onto an already-installed system (paths like `/etc/...`, `/usr/local/sbin/`)—review **`rsync`** targets first. The maintainer **`install-hot-on-running-os.sh`** script expects unpackaged **`sensor/`** sources; omit or edit that invocation if using release wheels instead.
+Use **Raspberry Pi Imager** or **balenaEtcher** if you want a guided flow. Advanced users can decompress and write with `dd` or another imager they trust.
 
-Ensure shell snippets stay **LF-terminated** (`file`/`dos2unix`) before running on Linux hosts.
+**Tips:**
+
+- Use a known-good SD card; avoid “too good to be true” cheap cards for production.
+- Double-check the **target disk** so you do not overwrite a workstation drive.
+- After writing, let the tool **eject** cleanly before removing the card.
 
 ---
 
-## Troubleshooting snapshot
+## 3. First boot and reachability
 
-| Symptom | Things to verify |
-|---------|-------------------|
-| No SSID **`CommunityWatch-Sensor`** | Radio name may not be **`wlan0`**—mirror the interface in **`/etc/communitywatch/hostapd/open.conf`** and `/etc/communitywatch/dnsmasq/ap.conf`. |
-| `hostapd` fails | Conflicting **`NetworkManager`**—script attempts `nmcli device set wlan0 managed no`. |
-| `RELEASE` Debian drift | Edit **`image/pigen-config/config`** **`RELEASE`** to match **`pi-gen`** `arm64` branch expectations before rebuilding. |
+1. Insert the card, apply power, and wait for the first boot sequence to finish (a few minutes on first start is normal).
+2. **Ethernet (DHCP)** is the most reliable way to get the device on your network the first time. Use it if you can.
+3. If your release notes describe a **temporary setup Wi‑Fi** for provisioning, use that only in a **controlled** environment and follow the **pairing / enrollment** flow in your **operator app** or the **printed quick-start** from your team.
+4. **Change default passwords** and any **factory-style credentials** as soon as you have access through your normal admin path.
+
+---
+
+## 4. If something does not come up
+
+| Symptom | What to try first |
+|--------|-------------------|
+| No response on the network | Confirm Ethernet link and DHCP; try a different cable or switch port. |
+| Setup Wi‑Fi missing or unstable | Power-cycle once; move the Pi away from metal enclosures; check release notes for radio requirements. |
+| Enrollment or app cannot “see” the device | Complete Ethernet bring-up first, then retry the app; ensure phone and Pi are on the intended management network. |
+
+If problems persist, collect **power, link, and LED** observations and work with **your internal maintainer** or vendor support—this public doc does not describe internal services or debug hooks.
+
+---
+
+## Builds from this repository
+
+**Supported path for the public project:** use **published release images**. Reproducing firmware from a partial public tree is **not** documented here and may not match what releases ship.
+
+Maintainers who need reproducible builds should use the **private engineering repository** and published build runbooks—not this file.
