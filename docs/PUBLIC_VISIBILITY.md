@@ -7,19 +7,19 @@ Typical setups:
 ### Option 1 — separate **public mirror** repo (recommended)
 
 ```bash
-# One-time: clone your private mono-repo or fetch this branch elsewhere
+# One-time from your private clone:
 git checkout public
-git remote add publication https://github.com/OWNER/son-of-pwn-public.git
-git push publication public:main
+git remote add public https://github.com/T3ckfr3ak1/son-of-pwn-public.git
+git push public public:main
 ```
 
-Keep syncing whenever marketing-facing overlay changes land:
+Keep the mirror current:
 
 ```bash
-git push publication public:main
+git push public public:main
 ```
 
-Attach **`.img.xz` plus SHA256 sums** exclusively through **GitHub Releases** on the public mirror.
+Attach **`.img.xz` plus SHA256 sums** through **GitHub Releases** on **[son-of-pwn-public](https://github.com/T3ckfr3ak1/son-of-pwn-public)** when you publish builds.
 
 ### Option 2 — toggle entire repository visibility
 

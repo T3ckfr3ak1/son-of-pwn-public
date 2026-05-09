@@ -8,10 +8,10 @@ This branch contains **only** the **`image/`** tree (filesystem overlay, pi-gen 
 
 GitHub **does not** expose branches to anonymous viewers while the repository is **private**. To make this content public you can:
 
-1. **Create an empty public repository** (for example `son-of-pwn-public`), then push this branch:
+1. **Public mirror** [`T3ckfr3ak1/son-of-pwn-public`](https://github.com/T3ckfr3ak1/son-of-pwn-public) receives this branch via:
 
    ```bash
-   git remote add public https://github.com/YOU/son-of-pwn-public.git
+   git remote add public https://github.com/T3ckfr3ak1/son-of-pwn-public.git
    git push public public:main
    ```
 
@@ -33,4 +33,6 @@ Hardware is aimed at Raspberry Pi **4 (2 GB)** reference SKU and **Pi 5** on t
 
 ## License
 
-Licensed under **GNU GPLv3** — see `LICENSE`.
+Licensed under the **GNU General Public License v3.0** (or, at your option, any later version). This is **free software** as defined by the Free Software Foundation; see the full text in [`LICENSE`](LICENSE) and the canonical terms at [https://www.gnu.org/licenses/gpl-3.0.html](https://www.gnu.org/licenses/gpl-3.0.html).
+
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
